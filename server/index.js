@@ -58,17 +58,17 @@ export function createApp(cfg) {
   app.use('/api', express.json({ limit: '200kb' }))
 
   app.post('/api/auth/request', async (req, res) => {
-    const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : ''
-    if (!email || email.length > 254) return res.status(400).json({ error: 'Enter an email' })
-    const result = await auth.requestCode(email, req.ip)
+    const who = req.body?.who
+    if (who !== 'admin' && who !== 'guest') return res.status(400).json({ error: 'Bad request' })
+    const result = await auth.requestCode(who, req.ip)
     if (result.limited) return res.status(429).json({ error: 'Too many requests. Try again soon.' })
     res.json({ ok: true })
   })
 
   app.post('/api/auth/verify', (req, res) => {
-    const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : ''
+    const who = req.body?.who
     const code = typeof req.body?.code === 'string' ? req.body.code.trim() : ''
-    if (!email || !/^\d{6}$/.test(code) || !auth.verify(email, code, res)) {
+    if ((who !== 'admin' && who !== 'guest') || !/^\d{6}$/.test(code) || !auth.verify(who, code, res)) {
       return res.status(401).json({ error: 'Invalid or expired code' })
     }
     res.json({ ok: true })
@@ -82,7 +82,7 @@ export function createApp(cfg) {
   app.get('/api/content', auth.requireAuth, (req, res) => {
     const trips = content.trips.map((trip) => ({ ...trip, photos: store.getPhotos(trip.id) ?? trip.photos }))
     res.setHeader('Cache-Control', 'no-store')
-    res.json({ role: req.session.role, site: content.site, screens: content.screens ?? [], trips, finale: content.finale })
+    res.json({ role: req.session.role, site: content.site, screens: content.screens ?? [], trips, finales: content.finales })
   })
 
   const photoExists = (src) => {

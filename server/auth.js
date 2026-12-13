@@ -23,15 +23,18 @@ export function createAuth(cfg, mailer) {
   const codes = new Map()
   const perEmail = new Map()
   const perIp = new Map()
+  const failures = new Map()
 
   const cleanup = setInterval(() => {
     const now = Date.now()
     for (const [email, c] of codes) if (c.expires < now) codes.delete(email)
-    for (const map of [perEmail, perIp]) {
+    for (const map of [perEmail, perIp, failures]) {
       for (const [k, hits] of map) if (hits.every((t) => now - t > 3600_000)) map.delete(k)
     }
   }, 10 * 60 * 1000)
   cleanup.unref()
+
+  const emailFor = (who) => (who === 'admin' ? cfg.adminEmail : who === 'guest' ? cfg.guestEmail : undefined)
 
   const roleFor = (email) => {
     if (email === cfg.adminEmail) return 'admin'
@@ -88,10 +91,10 @@ export function createAuth(cfg, mailer) {
   return {
     sessionFrom,
 
-    async requestCode(email, ip) {
+    async requestCode(who, ip) {
       if (!allow(perIp, ip, cfg.ipLimitPerHour, 3600_000)) return { limited: true }
-      const role = roleFor(email)
-      if (!role) return {}
+      const email = emailFor(who)
+      if (!email) return {}
       if (!allow(perEmail, email, 1, cfg.emailCooldownMs)) return { limited: true }
       const code = cfg.devCode || String(crypto.randomInt(0, 1_000_000)).padStart(6, '0')
       codes.set(email, { hash: sha256(code), expires: Date.now() + CODE_MS, attempts: 0 })
@@ -103,15 +106,22 @@ export function createAuth(cfg, mailer) {
       return {}
     },
 
-    verify(email, code, res) {
-      const entry = codes.get(email)
+    verify(who, code, res) {
+      const email = emailFor(who)
+      const entry = email && codes.get(email)
       if (!entry || entry.expires < Date.now()) return false
+      const now = Date.now()
+      const recent = (failures.get(email) || []).filter((t) => now - t < 3600_000)
+      if (recent.length >= 10) return false
       entry.attempts += 1
       if (entry.attempts > MAX_ATTEMPTS) {
         codes.delete(email)
         return false
       }
-      if (!crypto.timingSafeEqual(sha256(String(code)), entry.hash)) return false
+      if (!crypto.timingSafeEqual(sha256(String(code)), entry.hash)) {
+        failures.set(email, [...recent, now])
+        return false
+      }
       codes.delete(email)
       setCookie(res, sign(email), SESSION_MS / 1000)
       return true

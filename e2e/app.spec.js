@@ -5,10 +5,19 @@ const PNG = Buffer.from(
   'base64',
 )
 
-async function login(page, email) {
+async function requestCode(page, who) {
   await page.goto('/')
-  await page.getByLabel('Email').fill(email)
-  await page.getByRole('button', { name: 'Send code' }).click()
+  if (who === 'admin') {
+    await page.getByRole('button', { name: 'Not Aoife? Admin sign in' }).click()
+    await page.getByRole('button', { name: 'Send admin code' }).click()
+  } else {
+    await page.getByRole('button', { name: "Yes, I'm Aoife" }).click()
+  }
+  await expect(page.getByLabel('Code')).toBeVisible()
+}
+
+async function login(page, who) {
+  await requestCode(page, who)
   await page.getByLabel('Code').fill('000000')
   await page.getByRole('button', { name: 'Sign in' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Aoife n Rob Doin Stuff')
@@ -27,7 +36,7 @@ test('signed-out visitors only see the login form and get nothing from the API',
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto('/')
-  await expect(page.getByLabel('Email')).toBeVisible()
+  await expect(page.getByText('Are you Aoife?')).toBeVisible()
   await expectNoSideScroll(page)
   await snap(page, testInfo, 'login')
 
@@ -38,25 +47,19 @@ test('signed-out visitors only see the login form and get nothing from the API',
 })
 
 test('a wrong code is rejected', async ({ page }) => {
-  await page.goto('/')
-  await page.getByLabel('Email').fill('admin@e2e.test')
-  await page.getByRole('button', { name: 'Send code' }).click()
+  await requestCode(page, 'guest')
   await page.getByLabel('Code').fill('111111')
   await page.getByRole('button', { name: 'Sign in' }).click()
   await expect(page.getByRole('alert')).toContainText('Invalid')
 })
 
-test('an unknown email never gets in', async ({ page }) => {
-  await page.goto('/')
-  await page.getByLabel('Email').fill('stranger@e2e.test')
-  await page.getByRole('button', { name: 'Send code' }).click()
-  await page.getByLabel('Code').fill('000000')
-  await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page.getByRole('alert')).toContainText('Invalid')
+test('an unknown sign-in type is rejected by the server', async ({ request }) => {
+  const res = await request.post('/api/auth/request', { headers: { 'X-Requested-With': 'fetch' }, data: { who: 'root' } })
+  expect(res.status()).toBe(400)
 })
 
 test('admin sees the full page with editing controls', async ({ page }, testInfo) => {
-  await login(page, 'admin@e2e.test')
+  await login(page, 'admin')
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
@@ -64,7 +67,8 @@ test('admin sees the full page with editing controls', async ({ page }, testInfo
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Aoife n Rob Doin Stuff')
   await expect(page.getByText('Admin', { exact: true })).toBeVisible()
   await expect(page.locator('section.trip').first()).toBeVisible()
-  await expect(page.locator('section.finale h2')).toBeVisible()
+  await expect(page.locator('section.finale')).toHaveCount(2)
+  await expect(page.locator('section.finale h2').first()).toBeVisible()
   await expect(page.getByText('ADD PHOTO HERE').first()).toBeVisible()
   await expectNoSideScroll(page)
   await snap(page, testInfo, 'admin')
@@ -72,7 +76,7 @@ test('admin sees the full page with editing controls', async ({ page }, testInfo
 })
 
 test('the first screen says Merry Christmas and more text sits below it', async ({ page }) => {
-  await login(page, 'admin@e2e.test')
+  await login(page, 'admin')
   await expect(page.getByRole('heading', { name: 'Merry Christmas!' })).toBeVisible()
   expect(await page.locator('.screen').count()).toBeGreaterThan(1)
   await page.locator('.screen').nth(1).scrollIntoViewIfNeeded()
@@ -80,8 +84,8 @@ test('the first screen says Merry Christmas and more text sits below it', async 
 })
 
 test('guest sees the page but cannot edit', async ({ page, request }, testInfo) => {
-  await login(page, 'guest@e2e.test')
-  await expect(page.locator('section.finale h2')).toBeVisible()
+  await login(page, 'guest')
+  await expect(page.locator('section.finale h2').first()).toBeVisible()
   await expect(page.getByText('ADD PHOTO HERE')).toHaveCount(0)
   await expect(page.locator('[draggable="true"]')).toHaveCount(0)
   await expectNoSideScroll(page)
@@ -97,7 +101,7 @@ test('guest sees the page but cannot edit', async ({ page, request }, testInfo) 
 test('an uploaded photo loads and is still there after a reload', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'mutates shared server state once')
 
-  await login(page, 'admin@e2e.test')
+  await login(page, 'admin')
   const gallery = page.locator('.gallery').first()
   const before = await gallery.locator('img').count()
 

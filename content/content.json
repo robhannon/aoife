@@ -38,23 +38,44 @@
       "photos": []
     }
   ],
-  "finale": {
-    "title": "Next Up: ADD ROAD TRIP NAME HERE",
-    "date": "ADD DEPARTURE DATE HERE",
-    "text": "ADD TEXT HERE",
-    "stops": [
-      {
-        "place": "ADD STOP 1 HERE",
-        "note": "ADD NOTE HERE"
-      },
-      {
-        "place": "ADD STOP 2 HERE",
-        "note": "ADD NOTE HERE"
-      },
-      {
-        "place": "ADD STOP 3 HERE",
-        "note": "ADD NOTE HERE"
-      }
-    ]
-  }
+  "finales": [
+    {
+      "title": "Road Trip 1: ADD ROAD TRIP NAME HERE",
+      "date": "ADD DEPARTURE DATE HERE",
+      "text": "ADD TEXT HERE",
+      "stops": [
+        {
+          "place": "ADD STOP 1 HERE",
+          "note": "ADD NOTE HERE"
+        },
+        {
+          "place": "ADD STOP 2 HERE",
+          "note": "ADD NOTE HERE"
+        },
+        {
+          "place": "ADD STOP 3 HERE",
+          "note": "ADD NOTE HERE"
+        }
+      ]
+    },
+    {
+      "title": "Road Trip 2: ADD ROAD TRIP NAME HERE",
+      "date": "ADD DEPARTURE DATE HERE",
+      "text": "ADD TEXT HERE",
+      "stops": [
+        {
+          "place": "ADD STOP 1 HERE",
+          "note": "ADD NOTE HERE"
+        },
+        {
+          "place": "ADD STOP 2 HERE",
+          "note": "ADD NOTE HERE"
+        },
+        {
+          "place": "ADD STOP 3 HERE",
+          "note": "ADD NOTE HERE"
+        }
+      ]
+    }
+  ]
 }

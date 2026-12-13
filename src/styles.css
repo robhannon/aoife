@@ -108,7 +108,7 @@ button { font: inherit; cursor: pointer; }
 .login form { display: flex; flex-direction: column; gap: 14px; text-align: left; }
 .login label { display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; color: var(--muted); }
 .login input { font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); }
-.login button[type='submit'] { padding: 10px 14px; border: 0; border-radius: 6px; background: var(--accent); color: #fff; }
+.login button[type='submit'], .login button.primary { padding: 10px 14px; border: 0; border-radius: 6px; background: var(--accent); color: #fff; }
 .login button:disabled { opacity: 0.6; }
 .error { color: var(--accent); margin-top: 16px; }
 .card.static { cursor: default; }
@@ -144,7 +144,7 @@ button { font: inherit; cursor: pointer; }
 .tree { width: 110px; margin: 12px auto; display: block; }
 .ornament { width: 44px; display: block; margin: 12px auto 0; }
 .screen-image { max-width: 100%; max-height: 60vh; border-radius: 8px; margin-bottom: 16px; }
-.cue { color: var(--muted); font-size: 0.9rem !important; letter-spacing: 0.15em; margin-top: 28px !important; animation: bob 2s ease-in-out infinite; }
+.cue { color: var(--muted); font-size: 1.8rem !important; margin-top: 28px !important; animation: bob 2s ease-in-out infinite; }
 @keyframes bob { 50% { transform: translateY(6px); } }
 main { position: relative; z-index: 2; }
 @media (prefers-reduced-motion: reduce) {
@@ -152,3 +152,6 @@ main { position: relative; z-index: 2; }
   .screen-inner { opacity: 1; transform: none; transition: none; }
   .cue { animation: none; }
 }
+
+.login .ask { font-size: 1.3rem; margin: 0 0 4px; }
+.login .stack { display: flex; flex-direction: column; gap: 14px; }

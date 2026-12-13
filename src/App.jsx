@@ -41,7 +41,9 @@ export default function App() {
       {content.trips.map((trip) => (
         <Trip key={trip.id} trip={trip} isAdmin={isAdmin} />
       ))}
-      <Finale finale={content.finale} />
+      {content.finales.map((finale, i) => (
+        <Finale key={i} finale={finale} />
+      ))}
     </main>
   )
 }
