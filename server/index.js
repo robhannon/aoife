@@ -82,7 +82,7 @@ export function createApp(cfg) {
   app.get('/api/content', auth.requireAuth, (req, res) => {
     const trips = content.trips.map((trip) => ({ ...trip, photos: store.getPhotos(trip.id) ?? trip.photos }))
     res.setHeader('Cache-Control', 'no-store')
-    res.json({ role: req.session.role, site: content.site, trips, finale: content.finale })
+    res.json({ role: req.session.role, site: content.site, screens: content.screens ?? [], trips, finale: content.finale })
   })
 
   const photoExists = (src) => {

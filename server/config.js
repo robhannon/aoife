@@ -20,6 +20,7 @@ export function loadConfig(env = process.env) {
     smtpUrl: env.SMTP_URL,
     mailFrom: env.MAIL_FROM,
     devCode: prod ? undefined : env.DEV_CODE,
+    devAutoLogin: prod ? undefined : env.DEV_AUTO_LOGIN,
     trustProxy: env.TRUST_PROXY,
     emailCooldownMs: Number(env.EMAIL_COOLDOWN_MS ?? 30_000),
     ipLimitPerHour: Number(env.IP_LIMIT_PER_HOUR ?? 10),

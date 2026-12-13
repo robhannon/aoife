@@ -11,7 +11,7 @@ async function login(page, email) {
   await page.getByRole('button', { name: 'Send code' }).click()
   await page.getByLabel('Code').fill('000000')
   await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Our Travels')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Aoife n Rob Doin Stuff')
 }
 
 async function expectNoSideScroll(page) {
@@ -61,7 +61,7 @@ test('admin sees the full page with editing controls', async ({ page }, testInfo
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
   await page.reload()
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Our Travels')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Aoife n Rob Doin Stuff')
   await expect(page.getByText('Admin', { exact: true })).toBeVisible()
   await expect(page.locator('section.trip').first()).toBeVisible()
   await expect(page.locator('section.finale h2')).toBeVisible()
@@ -69,6 +69,14 @@ test('admin sees the full page with editing controls', async ({ page }, testInfo
   await expectNoSideScroll(page)
   await snap(page, testInfo, 'admin')
   expect(errors).toEqual([])
+})
+
+test('the first screen says Merry Christmas and more text sits below it', async ({ page }) => {
+  await login(page, 'admin@e2e.test')
+  await expect(page.getByRole('heading', { name: 'Merry Christmas!' })).toBeVisible()
+  expect(await page.locator('.screen').count()).toBeGreaterThan(1)
+  await page.locator('.screen').nth(1).scrollIntoViewIfNeeded()
+  await expect(page.locator('.screen').nth(1)).toBeInViewport()
 })
 
 test('guest sees the page but cannot edit', async ({ page, request }, testInfo) => {

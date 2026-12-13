@@ -38,7 +38,7 @@ export default function Login({ onDone }) {
 
   return (
     <main className="login">
-      <h1>Our Travels</h1>
+      <h1>Aoife n Rob Doin Stuff</h1>
       {step === 'email' ? (
         <form onSubmit={sendCode}>
           <label>

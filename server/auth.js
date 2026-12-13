@@ -55,9 +55,15 @@ export function createAuth(cfg, mailer) {
     return null
   }
 
+  const autoLogin = () => {
+    const email = cfg.devAutoLogin === 'admin' ? cfg.adminEmail : cfg.devAutoLogin === 'guest' ? cfg.guestEmail : null
+    const role = email && roleFor(email)
+    return role ? { email, role } : null
+  }
+
   const sessionFrom = (req) => {
     const token = readCookie(req)
-    if (!token) return null
+    if (!token) return autoLogin()
     const [body, sig] = token.split('.')
     if (!body || !sig) return null
     const expected = Buffer.from(mac(body))
