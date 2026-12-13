@@ -57,7 +57,7 @@ Easiest free option, using a personal Gmail account (not a work one):
 
 Codes will come from that Gmail address. Any email provider that gives you SMTP details (host, port, username, password) works the same way: `smtps://USER:PASSWORD@HOST:465`.
 
-Before deploying, put your real address in `.env` with `SMTP_URL` and `MAIL_FROM` and run with `NODE_ENV=production`-style settings removed (`DEV_CODE` unset) to check that a real code arrives.
+To test it locally: in `.env`, delete `DEV_CODE`, set your real `ADMIN_EMAIL`, `SMTP_URL` and `MAIL_FROM`, restart `npm start`, and check that a real code arrives.
 
 ## Checks
 
