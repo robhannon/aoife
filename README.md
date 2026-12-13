@@ -45,6 +45,20 @@ The server refuses to start in production if the secret or SMTP settings are mis
 
 Text-message codes are not built. Email only.
 
+### Getting an SMTP account
+
+Easiest free option, using a personal Gmail account (not a work one):
+
+1. Turn on 2-Step Verification for the Google account.
+2. Go to https://myaccount.google.com/apppasswords and create an app password. You get 16 letters. Remove the spaces.
+3. Set:
+   - `SMTP_URL=smtps://you%40gmail.com:YOURAPPPASSWORD@smtp.gmail.com:465` (the `@` in your address is written `%40`)
+   - `MAIL_FROM="Our Travels <you@gmail.com>"`
+
+Codes will come from that Gmail address. Any email provider that gives you SMTP details (host, port, username, password) works the same way: `smtps://USER:PASSWORD@HOST:465`.
+
+Before deploying, put your real address in `.env` with `SMTP_URL` and `MAIL_FROM` and run with `NODE_ENV=production`-style settings removed (`DEV_CODE` unset) to check that a real code arrives.
+
 ## Checks
 
 Every pull request runs `.github/workflows/ci.yml`: it builds the app, starts it, and drives it in a real browser (desktop and phone size). It checks sign-in, that guests can't edit, that uploads show up and survive a reload, and that the page doesn't scroll sideways. Screenshots are saved with the run under the `playwright-report` artifact.
