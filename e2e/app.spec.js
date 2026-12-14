@@ -8,8 +8,8 @@ const PNG = Buffer.from(
 async function requestCode(page, who) {
   await page.goto('/')
   if (who === 'admin') {
-    await page.getByRole('button', { name: 'Not Aoife? Admin sign in' }).click()
-    await page.getByRole('button', { name: 'Send admin code' }).click()
+    await page.getByRole('button', { name: 'can you sign in???' }).click()
+    await page.getByRole('button', { name: 'Send code' }).click()
   } else {
     await page.getByRole('button', { name: "Yes, I'm Aoife" }).click()
   }
@@ -75,12 +75,13 @@ test('admin sees the full page with editing controls', async ({ page }, testInfo
   expect(errors).toEqual([])
 })
 
-test('the first screen says Merry Christmas and more text sits below it', async ({ page }) => {
+test('the first screen is the title and Merry Christmas comes after scrolling', async ({ page }) => {
   await login(page, 'admin')
-  await expect(page.getByRole('heading', { name: 'Merry Christmas!' })).toBeVisible()
-  expect(await page.locator('.screen').count()).toBeGreaterThan(1)
-  await page.locator('.screen').nth(1).scrollIntoViewIfNeeded()
-  await expect(page.locator('.screen').nth(1)).toBeInViewport()
+  await expect(page.locator('.screen').first().getByRole('heading', { level: 1 })).toBeInViewport()
+  const merry = page.getByRole('heading', { name: 'Merry Christmas!' })
+  await merry.scrollIntoViewIfNeeded()
+  await expect(merry).toBeInViewport()
+  expect(await page.locator('.screen').count()).toBeGreaterThan(2)
 })
 
 test('guest sees the page but cannot edit', async ({ page, request }, testInfo) => {

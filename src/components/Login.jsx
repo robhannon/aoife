@@ -45,7 +45,7 @@ export default function Login({ onDone }) {
       <h1>Aoife n Rob Doin Stuff</h1>
       {who ? (
         <form onSubmit={verify}>
-          <p>A 6-digit code is on its way to the {who === 'admin' ? 'admin' : 'saved'} email.</p>
+          <p>A 6-digit code is on its way to the saved email.</p>
           <label>
             Code
             <input
@@ -64,15 +64,15 @@ export default function Login({ onDone }) {
         </form>
       ) : adminMode ? (
         <div className="stack">
-          <p className="ask">Admin sign in</p>
-          <button type="button" className="primary" disabled={busy} onClick={() => sendCode('admin')}>Send admin code</button>
+          <p className="ask">can you sign in???</p>
+          <button type="button" className="primary" disabled={busy} onClick={() => sendCode('admin')}>Send code</button>
           <button type="button" className="link" onClick={() => setAdminMode(false)}>Back</button>
         </div>
       ) : (
         <div className="stack">
           <p className="ask">Are you Aoife?</p>
           <button type="button" className="primary" disabled={busy} onClick={() => sendCode('guest')}>Yes, I'm Aoife</button>
-          <button type="button" className="link" onClick={() => setAdminMode(true)}>Not Aoife? Admin sign in</button>
+          <button type="button" className="link" onClick={() => setAdminMode(true)}>can you sign in???</button>
         </div>
       )}
       {error && <p className="error" role="alert">{error}</p>}

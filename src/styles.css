@@ -140,7 +140,7 @@ button { font: inherit; cursor: pointer; }
 .screen h2 { font-size: clamp(2.2rem, 8vw, 4.2rem); margin: 0 0 16px; color: var(--accent); }
 .screen p { font-size: 1.25rem; margin: 0 0 18px; }
 .screen.first h2 { margin-top: 8px; }
-.brand { font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.25em; color: var(--muted); font-weight: normal; margin: 0; }
+.brand { font-size: clamp(2.8rem, 11vw, 6rem); line-height: 1.05; color: var(--accent); font-weight: bold; margin: 0 0 8px; }
 .tree { width: 110px; margin: 12px auto; display: block; }
 .ornament { width: 44px; display: block; margin: 12px auto 0; }
 .screen-image { max-width: 100%; max-height: 60vh; border-radius: 8px; margin-bottom: 16px; }
