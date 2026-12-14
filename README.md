@@ -13,7 +13,7 @@ npm start                # http://localhost:3000
 
 For live editing while you work: `npm run dev` and open http://localhost:5173.
 
-With `DEV_CODE=000000` in `.env`, any allowed email signs in with code `000000`. Without it, the code is printed in the server terminal.
+With `DEV_AUTO_LOGIN=admin` in `.env` you are signed in as the admin automatically (never works in production). Use `guest` to preview her view (needs `GUEST_EMAIL`). With `DEV_CODE=000000` in `.env`, any allowed email signs in with code `000000`. Without it, the code is printed in the server terminal.
 
 ## How sign-in works
 

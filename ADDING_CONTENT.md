@@ -11,6 +11,21 @@
 
 Every spot that says `ADD ... HERE` is a placeholder. Replace it with your own words.
 
+## The scrolling text screens
+
+The page opens on a full-screen `Merry Christmas!`. As you scroll, each next screen fades in. They live in `screens` in `content/content.json`:
+
+```json
+"screens": [
+  { "heading": "Merry Christmas!" },
+  { "text": "Your words here" },
+  { "heading": "A heading", "text": ["First paragraph.", "Second paragraph."] },
+  { "image": "/photos/tree.jpg", "alt": "Us at the tree farm", "text": "Optional words under the photo" }
+]
+```
+
+Add as many screens as you want. `heading`, `text` (one string or a list) and `image` are all optional. A screen with only `text` gets a small ornament. Photos for `image` go in `photos/`, same as below.
+
 ## Add photos from files (no volume needed)
 
 This is the way to go when deployed without a persistent volume. The photos are built into the app, so they are always there.

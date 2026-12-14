@@ -1,22 +1,40 @@
 {
   "site": {
-    "title": "Our Travels",
-    "subtitle": "ADD SUBTITLE HERE",
-    "intro": "ADD INTRO TEXT HERE"
+    "title": "Aoife n Rob Doin Stuff"
   },
+  "screens": [
+    {
+      "heading": "Merry Christmas!"
+    },
+    {
+      "text": "ADD TEXT HERE"
+    },
+    {
+      "text": "ADD MORE TEXT HERE"
+    },
+    {
+      "heading": "ADD HEADING HERE",
+      "text": "ADD TEXT HERE"
+    }
+  ],
   "trips": [
     {
       "id": "trip-1",
       "title": "ADD TRIP TITLE HERE",
       "date": "ADD DATE HERE",
-      "text": ["ADD TEXT HERE", "ADD MORE TEXT HERE"],
+      "text": [
+        "ADD TEXT HERE",
+        "ADD MORE TEXT HERE"
+      ],
       "photos": []
     },
     {
       "id": "trip-2",
       "title": "ADD TRIP TITLE HERE",
       "date": "ADD DATE HERE",
-      "text": ["ADD TEXT HERE"],
+      "text": [
+        "ADD TEXT HERE"
+      ],
       "photos": []
     }
   ],
@@ -25,9 +43,18 @@
     "date": "ADD DEPARTURE DATE HERE",
     "text": "ADD TEXT HERE",
     "stops": [
-      { "place": "ADD STOP 1 HERE", "note": "ADD NOTE HERE" },
-      { "place": "ADD STOP 2 HERE", "note": "ADD NOTE HERE" },
-      { "place": "ADD STOP 3 HERE", "note": "ADD NOTE HERE" }
+      {
+        "place": "ADD STOP 1 HERE",
+        "note": "ADD NOTE HERE"
+      },
+      {
+        "place": "ADD STOP 2 HERE",
+        "note": "ADD NOTE HERE"
+      },
+      {
+        "place": "ADD STOP 3 HERE",
+        "note": "ADD NOTE HERE"
+      }
     ]
   }
 }
