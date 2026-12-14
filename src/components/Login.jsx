@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { api } from '../api.js'
 
 export default function Login({ onDone }) {
-  const [email, setEmail] = useState('')
+  const [who, setWho] = useState(null)
+  const [adminMode, setAdminMode] = useState(false)
   const [code, setCode] = useState('')
-  const [step, setStep] = useState('email')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -20,36 +20,32 @@ export default function Login({ onDone }) {
     }
   }
 
-  const sendCode = (e) => {
-    e.preventDefault()
+  const sendCode = (target) =>
     run(async () => {
-      await api.requestCode(email)
-      setStep('code')
+      await api.requestCode(target)
+      setWho(target)
     })
-  }
 
   const verify = (e) => {
     e.preventDefault()
     run(async () => {
-      await api.verify(email, code)
+      await api.verify(who, code)
       await onDone()
     })
+  }
+
+  const back = () => {
+    setWho(null)
+    setCode('')
+    setError('')
   }
 
   return (
     <main className="login">
       <h1>Aoife n Rob Doin Stuff</h1>
-      {step === 'email' ? (
-        <form onSubmit={sendCode}>
-          <label>
-            Email
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required autoFocus />
-          </label>
-          <button type="submit" disabled={busy}>Send code</button>
-        </form>
-      ) : (
+      {who ? (
         <form onSubmit={verify}>
-          <p>If that email is allowed, a 6-digit code is on its way.</p>
+          <p>A 6-digit code is on its way to the saved email.</p>
           <label>
             Code
             <input
@@ -64,8 +60,20 @@ export default function Login({ onDone }) {
             />
           </label>
           <button type="submit" disabled={busy}>Sign in</button>
-          <button type="button" className="link" onClick={() => setStep('email')}>Use a different email</button>
+          <button type="button" className="link" onClick={back}>Back</button>
         </form>
+      ) : adminMode ? (
+        <div className="stack">
+          <p className="ask">can you sign in???</p>
+          <button type="button" className="primary" disabled={busy} onClick={() => sendCode('admin')}>Send code</button>
+          <button type="button" className="link" onClick={() => setAdminMode(false)}>Back</button>
+        </div>
+      ) : (
+        <div className="stack">
+          <p className="ask">Are you Aoife?</p>
+          <button type="button" className="primary" disabled={busy} onClick={() => sendCode('guest')}>Yes, I'm Aoife</button>
+          <button type="button" className="link" onClick={() => setAdminMode(true)}>can you sign in???</button>
+        </div>
       )}
       {error && <p className="error" role="alert">{error}</p>}
     </main>

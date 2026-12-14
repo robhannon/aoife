@@ -36,7 +36,11 @@ function Screen({ screen, title, first }) {
           <p key={i}>{p}</p>
         ))}
         {!first && !screen.image && !screen.heading && <Ornament />}
-        {first && <p className="cue">scroll ↓</p>}
+        {first && (
+          <p className="cue" role="img" aria-label="Scroll down">
+            ↓
+          </p>
+        )}
       </div>
     </section>
   )

@@ -18,8 +18,8 @@ async function call(method, url, { json, raw, type } = {}) {
 
 export const api = {
   content: () => call('GET', '/api/content'),
-  requestCode: (email) => call('POST', '/api/auth/request', { json: { email } }),
-  verify: (email, code) => call('POST', '/api/auth/verify', { json: { email, code } }),
+  requestCode: (who) => call('POST', '/api/auth/request', { json: { who } }),
+  verify: (who, code) => call('POST', '/api/auth/verify', { json: { who, code } }),
   logout: () => call('POST', '/api/auth/logout'),
   savePhotos: (tripId, photos) => call('PUT', `/api/admin/trips/${tripId}/photos`, { json: { photos } }),
   upload: (file) => call('POST', '/api/admin/uploads', { raw: file, type: file.type }),
