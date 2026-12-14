@@ -1,79 +1,52 @@
 # Adding photos and words
 
-Run the site: `npm install` once, then `npm run dev` and open the link it prints.
-
 ## Where things live
 
 | What | Where |
 | --- | --- |
-| All words, trips, captions, finale | `src/content.js` |
-| Photo files | `public/photos/` |
+| All words, trips, finale | `content/content.json` |
+| Photo files you commit | `photos/` |
+| Photos you upload on the site | `data/uploads/` (not in git, needs a volume when deployed) |
 | Colors and fonts | `src/styles.css` |
 
 Every spot that says `ADD ... HERE` is a placeholder. Replace it with your own words.
 
-## Add photos (permanent)
+## Add photos from files (no volume needed)
 
-1. Copy your photo into `public/photos/`, for example `public/photos/paris-eiffel.jpg`.
-2. Open `src/content.js` and find the trip. Add a line to its `photos` list:
+This is the way to go when deployed without a persistent volume. The photos are built into the app, so they are always there.
 
-   ```js
-   photos: [
-     { src: '/photos/paris-eiffel.jpg', caption: 'Our first night in Paris' },
-   ],
+1. Copy the photo into `photos/`. Use a name with no spaces, like `paris-eiffel.jpg`.
+2. In `content/content.json`, add it to that trip's `photos`. The order here is the order on the page:
+
+   ```json
+   "photos": [
+     { "src": "/photos/paris-eiffel.jpg", "caption": "Our first night in Paris" },
+     { "src": "/photos/paris-cafe.jpg", "caption": "Coffee, again" }
+   ]
    ```
 
-3. Save. The page reloads. The photo shows up in that trip's scroll strip.
+3. Commit, push, and merge the PR. A redeploy picks them up. Locally, restart `npm start` (or use `npm run dev`).
 
 Tips:
-- The path always starts with `/photos/` and the file name must match exactly, including `.jpg` or `.png`.
-- Photos show in the order you list them.
-- Shrink big photos first (around 1600px wide is plenty). Phone photos can be 5MB+ each and will load slowly.
-- HEIC files from an iPhone don't show in most browsers. Export them as JPG first.
+- Use JPG, PNG, WebP or GIF. iPhone HEIC files must be exported to JPG first.
+- Shrink big photos first (about 1600px wide is plenty). They are stored in git, so huge files make the repo slow.
+- Only commit photos you are happy to keep in the repo's history.
 
-## Drag and drop on the page
+## Add photos on the site (needs a volume when deployed)
 
-On the page you can:
-- **Reorder**: drag a photo card onto another card.
-- **Add a photo to try it out**: drag a photo from your computer onto the dashed `ADD PHOTO HERE` card, or click it.
-- **Remove**: hover a card and click the `×`.
+Locally this works with no setup. When deployed, uploads and reordering are only kept if `DATA_DIR` is on a persistent volume. Without one, they disappear on the next redeploy.
 
-These changes are only for the current page view. They are lost on refresh. To keep a photo, add it to `public/photos/` and `src/content.js` as above. To keep a new order, reorder the lines in `src/content.js`.
+1. Sign in as the admin.
+2. Drag a photo onto the dashed `ADD PHOTO HERE` card in a trip, or click it.
+3. Drag photos left and right to reorder. Click a caption to edit it. Hover and click `×` to remove.
+4. Wait for `Saved` under the strip.
 
-## Add a new trip
+Once you save a change to a trip on the site, the server's saved list for that trip wins over the list in `content.json`. If you are deploying without a volume, don't edit on the deployed site. Edit the files instead.
 
-Copy one block in the `trips` list in `src/content.js` and give it a new unique `id`:
+## Add or edit trips
 
-```js
-{
-  id: 'trip-3',
-  title: 'Your trip title',
-  date: 'June 2024',
-  text: ['First paragraph.', 'Second paragraph.'],
-  photos: [],
-},
-```
+Copy a block in `trips` in `content/content.json` and give it a new unique `id`. Each string in `text` is one paragraph. Trips show in the order listed. Text changes need a redeploy (or restart locally).
 
-Each string in `text` becomes one paragraph. Trips show in the order listed.
+## The finale
 
-## The finale (upcoming road trip)
-
-Edit the `finale` block at the bottom of `src/content.js`:
-
-```js
-export const finale = {
-  title: 'Next Up: Pacific Coast Highway',
-  date: 'Leaving July 4th',
-  text: 'A few words about the trip.',
-  stops: [
-    { place: 'San Francisco', note: 'Golden Gate at sunrise' },
-    { place: 'Big Sur', note: 'Camp one night' },
-  ],
-}
-```
-
-Add or remove entries in `stops`. They are numbered automatically.
-
-## Build for hosting
-
-`npm run build` makes a `dist/` folder of plain files. The sign-in for your girlfriend is not built yet. It needs a small server or host that checks a password before serving `dist/`. Do that when you pick where to host it.
+Edit the `finale` block at the bottom of `content/content.json`: `title`, `date`, `text`, and the `stops` list. Stops are numbered for you.

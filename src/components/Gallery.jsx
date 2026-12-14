@@ -1,92 +1,140 @@
 import { useRef, useState } from 'react'
+import { api } from '../api.js'
 
-let nextId = 0
-const withId = (photo) => ({ id: `p${nextId++}`, ...photo })
+const STATUS_TEXT = { saving: 'Saving…', saved: 'Saved', error: 'Save failed', uploading: 'Uploading…' }
 
-export default function Gallery({ initialPhotos }) {
-  const [photos, setPhotos] = useState(() => initialPhotos.map(withId))
-  const [overId, setOverId] = useState(null)
+export default function Gallery({ tripId, initialPhotos, isAdmin }) {
+  const [photos, setPhotos] = useState(initialPhotos)
+  const [status, setStatus] = useState('')
+  const [overIndex, setOverIndex] = useState(null)
   const [fileOver, setFileOver] = useState(false)
-  const dragId = useRef(null)
+  const dragFrom = useRef(null)
+  const latest = useRef(initialPhotos)
+  const timer = useRef(null)
 
-  const addFiles = (files) => {
-    const added = [...files]
-      .filter((f) => f.type.startsWith('image/'))
-      .map((f) => withId({ src: URL.createObjectURL(f), caption: 'ADD CAPTION HERE' }))
-    if (added.length) setPhotos((prev) => [...prev, ...added])
+  const persist = (next) => {
+    latest.current = next
+    setPhotos(next)
+    setStatus('saving')
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => {
+      api
+        .savePhotos(tripId, latest.current)
+        .then(() => setStatus('saved'))
+        .catch(() => setStatus('error'))
+    }, 500)
   }
 
-  const reorder = (targetId) => {
-    const from = dragId.current
-    dragId.current = null
-    setOverId(null)
-    if (!from || from === targetId) return
-    setPhotos((prev) => {
-      const next = prev.filter((p) => p.id !== from)
-      const moved = prev.find((p) => p.id === from)
-      const at = next.findIndex((p) => p.id === targetId)
-      next.splice(at, 0, moved)
-      return next
-    })
+  const addFiles = async (files) => {
+    const images = [...files].filter((f) => f.type.startsWith('image/'))
+    if (!images.length) return
+    setStatus('uploading')
+    try {
+      const added = []
+      for (const file of images) {
+        const { src } = await api.upload(file)
+        added.push({ src, caption: 'ADD CAPTION HERE' })
+      }
+      persist([...latest.current, ...added])
+    } catch (err) {
+      setStatus('error')
+    }
   }
 
-  const remove = (id) => setPhotos((prev) => prev.filter((p) => p.id !== id))
+  const move = (to) => {
+    const from = dragFrom.current
+    dragFrom.current = null
+    setOverIndex(null)
+    if (from === null || from === to) return
+    const next = [...latest.current]
+    const [moved] = next.splice(from, 1)
+    next.splice(to, 0, moved)
+    persist(next)
+  }
+
+  const setCaption = (index, caption) => {
+    const next = latest.current.map((p, i) => (i === index ? { ...p, caption } : p))
+    latest.current = next
+    setPhotos(next)
+  }
+
+  if (!isAdmin) {
+    return (
+      <div className="gallery">
+        {photos.map((photo) => (
+          <figure key={photo.src} className="card static">
+            <img src={photo.src} alt={photo.caption} />
+            <figcaption>{photo.caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+    )
+  }
 
   return (
-    <div className="gallery">
-      {photos.map((photo) => (
-        <figure
-          key={photo.id}
-          className={`card ${overId === photo.id ? 'over' : ''}`}
-          draggable
-          onDragStart={() => (dragId.current = photo.id)}
-          onDragOver={(e) => {
-            if (dragId.current) {
+    <>
+      <div className="gallery">
+        {photos.map((photo, i) => (
+          <figure
+            key={photo.src}
+            className={`card ${overIndex === i ? 'over' : ''}`}
+            draggable
+            onDragStart={() => (dragFrom.current = i)}
+            onDragOver={(e) => {
+              if (dragFrom.current !== null) {
+                e.preventDefault()
+                setOverIndex(i)
+              }
+            }}
+            onDragLeave={() => setOverIndex(null)}
+            onDrop={(e) => {
               e.preventDefault()
-              setOverId(photo.id)
+              move(i)
+            }}
+          >
+            <img src={photo.src} alt={photo.caption} draggable={false} />
+            <input
+              className="caption"
+              value={photo.caption}
+              aria-label="Caption"
+              onChange={(e) => setCaption(i, e.target.value)}
+              onBlur={() => persist(latest.current)}
+            />
+            <button className="remove" onClick={() => persist(latest.current.filter((_, j) => j !== i))} aria-label="Remove photo">
+              ×
+            </button>
+          </figure>
+        ))}
+        <label
+          className={`card slot ${fileOver ? 'over' : ''}`}
+          onDragOver={(e) => {
+            if (dragFrom.current === null) {
+              e.preventDefault()
+              setFileOver(true)
             }
           }}
-          onDragLeave={() => setOverId(null)}
+          onDragLeave={() => setFileOver(false)}
           onDrop={(e) => {
             e.preventDefault()
-            reorder(photo.id)
+            setFileOver(false)
+            addFiles(e.dataTransfer.files)
           }}
         >
-          <img src={photo.src} alt={photo.caption} draggable={false} />
-          <figcaption>{photo.caption}</figcaption>
-          <button className="remove" onClick={() => remove(photo.id)} aria-label="Remove photo">
-            ×
-          </button>
-        </figure>
-      ))}
-      <label
-        className={`card slot ${fileOver ? 'over' : ''}`}
-        onDragOver={(e) => {
-          if (!dragId.current) {
-            e.preventDefault()
-            setFileOver(true)
-          }
-        }}
-        onDragLeave={() => setFileOver(false)}
-        onDrop={(e) => {
-          e.preventDefault()
-          setFileOver(false)
-          addFiles(e.dataTransfer.files)
-        }}
-      >
-        <span>ADD PHOTO HERE</span>
-        <small>drag a photo in, or click</small>
-        <input
-          type="file"
-          accept="image/*"
-          multiple
-          hidden
-          onChange={(e) => {
-            addFiles(e.target.files)
-            e.target.value = ''
-          }}
-        />
-      </label>
-    </div>
+          <span>ADD PHOTO HERE</span>
+          <small>drag a photo in, or click</small>
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            multiple
+            hidden
+            onChange={(e) => {
+              addFiles(e.target.files)
+              e.target.value = ''
+            }}
+          />
+        </label>
+      </div>
+      <p className="status" data-status={status} role="status">{STATUS_TEXT[status] || ''}</p>
+    </>
   )
 }
