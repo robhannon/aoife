@@ -14,6 +14,7 @@ COPY --from=build /app/dist ./dist
 COPY server ./server
 COPY content ./content
 COPY photos ./photos
+RUN mkdir /data && chown node:node /data
 VOLUME /data
 EXPOSE 3000
 USER node

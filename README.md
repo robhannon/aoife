@@ -28,6 +28,8 @@ Edits are held in memory and written to `DATA_DIR/state.json` about a second lat
 
 Deployed, `DATA_DIR` must be on a persistent disk or volume. If it isn't, edits and uploads are lost on every redeploy.
 
+See `DEPLOY.md` for a step-by-step guide to putting this on a server.
+
 ## Production settings
 
 Set these as environment variables on the host (never commit them):
