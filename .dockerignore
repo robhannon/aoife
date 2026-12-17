@@ -6,3 +6,4 @@ data
 .git
 playwright-report
 test-results
+deploy/server.env
